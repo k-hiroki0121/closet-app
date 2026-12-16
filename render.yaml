@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: closet-app
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: closet-db
+          property: connectionString
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: HTTP_PORT
+        value: "10000"
+
+databases:
+  - name: closet-db
+    plan: free
+    databaseName: closet_app_production
+    user: closet_app
