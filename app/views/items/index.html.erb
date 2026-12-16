@@ -1,4 +1,4 @@
-<div class="mx-auto md:w-2/3 w-full">
+<div class="mx-auto w-full max-w-5xl">
   <% if notice = flash[:notice] %>
     <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
   <% end %>
@@ -8,25 +8,47 @@
     <%= link_to "服を登録", new_item_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
   </div>
 
+  <%= form_with url: items_path, method: :get, class: "flex flex-wrap items-end gap-3 mb-6" do |form| %>
+    <div>
+      <%= form.label :category, Item.human_attribute_name(:category), class: "block text-sm font-medium" %>
+      <%= form.select :category, category_options, { include_blank: "すべて", selected: @filters[:category] },
+            class: "block rounded-md border border-gray-400 px-3 py-2 mt-1" %>
+    </div>
+    <div>
+      <%= form.label :season, Item.human_attribute_name(:seasons), class: "block text-sm font-medium" %>
+      <%= form.select :season, season_options, { include_blank: "すべて", selected: @filters[:season] },
+            class: "block rounded-md border border-gray-400 px-3 py-2 mt-1" %>
+    </div>
+    <div>
+      <%= form.label :color, Item.human_attribute_name(:color), class: "block text-sm font-medium" %>
+      <%= form.select :color, color_options, { include_blank: "すべて", selected: @filters[:color] },
+            class: "block rounded-md border border-gray-400 px-3 py-2 mt-1" %>
+    </div>
+    <%= form.submit "絞り込む", name: nil, class: "rounded-md px-3.5 py-2 bg-gray-800 hover:bg-gray-700 text-white font-medium cursor-pointer" %>
+    <% if @filtered %>
+      <%= link_to "条件をクリア", items_path, class: "py-2 text-gray-600 hover:underline" %>
+    <% end %>
+  <% end %>
+
+  <p class="text-sm text-gray-600 mb-4"><%= @items.size %>着</p>
+
   <% if @items.empty? %>
-    <p class="text-gray-600">まだ服が登録されていません。</p>
+    <p class="text-gray-600">
+      <%= @filtered ? "条件に合う服がありません。" : "まだ服が登録されていません。" %>
+    </p>
   <% else %>
-    <ul class="divide-y">
+    <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
       <% @items.each do |item| %>
-        <li class="flex items-center gap-4 py-3">
-          <% if item.photo.attached? %>
-            <%= image_tag item.photo.variant(:thumb), class: "w-16 h-16 object-cover rounded-md", alt: item.name %>
-          <% else %>
-            <div class="w-16 h-16 rounded-md bg-gray-100"></div>
+        <li>
+          <%= link_to edit_item_path(item), class: "block group" do %>
+            <% if item.photo.attached? %>
+              <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover rounded-md group-hover:opacity-80", alt: item.name %>
+            <% else %>
+              <div class="w-full aspect-square rounded-md bg-gray-100 group-hover:bg-gray-200"></div>
+            <% end %>
+            <p class="mt-2 font-medium truncate"><%= item.name %></p>
+            <p class="text-xs text-gray-600 truncate"><%= subcategory_label(item) %> / <%= color_label(item) %></p>
           <% end %>
-          <div class="flex-1">
-            <p class="font-medium"><%= item.name %></p>
-            <p class="text-sm text-gray-600">
-              <%= category_label(item) %> / <%= subcategory_label(item) %> / <%= color_label(item) %>
-              <% if item.seasons.any? %> / <%= seasons_label(item) %><% end %>
-            </p>
-          </div>
-          <%= link_to "編集", edit_item_path(item), class: "text-blue-600 hover:underline" %>
         </li>
       <% end %>
     </ul>
