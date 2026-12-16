@@ -92,6 +92,37 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe "絞り込み" do
+    let!(:white_tops) { build_item(name: "白T", seasons: %w[summer]).tap(&:save!) }
+    let!(:black_coat) do
+      build_item(name: "黒コート", category: "outer", subcategory: "coat", color: "black", seasons: %w[winter]).tap(&:save!)
+    end
+    let!(:white_denim) do
+      build_item(name: "白デニム", category: "bottoms", subcategory: "denim", color: "white", seasons: Garment::SEASONS).tap(&:save!)
+    end
+
+    it ".by_category は指定したカテゴリだけを返す" do
+      expect(Item.by_category("outer")).to contain_exactly(black_coat)
+    end
+
+    it ".by_color は指定した色だけを返す" do
+      expect(Item.by_color("white")).to contain_exactly(white_tops, white_denim)
+    end
+
+    it ".in_season は指定した季節を含む服だけを返す" do
+      expect(Item.in_season("summer")).to contain_exactly(white_tops, white_denim)
+      expect(Item.in_season("winter")).to contain_exactly(black_coat, white_denim)
+    end
+
+    it "条件が空なら絞り込まず全件を返す" do
+      expect(Item.by_category(nil).by_color("").in_season(nil)).to contain_exactly(white_tops, black_coat, white_denim)
+    end
+
+    it "条件は組み合わせられる" do
+      expect(Item.by_color("white").in_season("winter")).to contain_exactly(white_denim)
+    end
+  end
+
   describe "ユーザーとの関係" do
     it "ユーザーを削除すると、その服も削除される" do
       build_item.save!

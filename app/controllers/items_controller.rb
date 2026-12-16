@@ -2,7 +2,14 @@ class ItemsController < ApplicationController
   before_action :set_item, only: %i[edit update destroy]
 
   def index
-    @items = Current.user.items.with_attached_photo.order(created_at: :desc)
+    @filters = filter_params
+    @items = Current.user.items.with_attached_photo
+                     .by_category(@filters[:category])
+                     .by_color(@filters[:color])
+                     .in_season(@filters[:season])
+                     .order(created_at: :desc)
+                     .load
+    @filtered = @filters.to_h.values.any?(&:present?)
   end
 
   def new
@@ -40,6 +47,11 @@ class ItemsController < ApplicationController
   # 他のユーザーの服は current user 経由では見つからず、404 になる
   def set_item
     @item = Current.user.items.find(params[:id])
+  end
+
+  # 絞り込み条件。文字列以外(category[]=… など)は取り除かれる
+  def filter_params
+    params.permit(:category, :color, :season)
   end
 
   def item_params
