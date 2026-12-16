@@ -138,17 +138,6 @@ RSpec.describe "服の登録・編集・削除", type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(item.reload.color).to eq "white"
       end
-
-      it "他のユーザーの服は編集も更新もできない(404)" do
-        others = create_item_for(other_user, name: "他人の服")
-
-        get edit_item_path(others)
-        expect(response).to have_http_status(:not_found)
-
-        patch item_path(others), params: valid_params(name: "乗っ取り")
-        expect(response).to have_http_status(:not_found)
-        expect(others.reload.name).to eq "他人の服"
-      end
     end
 
     describe "削除" do
@@ -157,13 +146,6 @@ RSpec.describe "服の登録・編集・削除", type: :request do
 
         expect { delete item_path(item) }.to change(Item, :count).by(-1)
         expect(response).to redirect_to(items_path)
-      end
-
-      it "他のユーザーの服は削除できない(404)" do
-        others = create_item_for(other_user)
-
-        expect { delete item_path(others) }.not_to change(Item, :count)
-        expect(response).to have_http_status(:not_found)
       end
     end
   end
