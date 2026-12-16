@@ -141,6 +141,17 @@ RSpec.describe "服の登録・編集・削除", type: :request do
     end
 
     describe "削除" do
+      it "着用記録がある服は削除できず、編集画面に戻って理由を表示する" do
+        item = create_item_for(user)
+        user.outfits.create!(worn_on: Date.new(2026, 12, 1)).items << item
+
+        expect { delete item_path(item) }.not_to change(Item, :count)
+
+        expect(response).to redirect_to(edit_item_path(item))
+        follow_redirect!
+        expect(response.body).to include("着用記録がある服は削除できません")
+      end
+
       it "削除できる" do
         item = create_item_for(user)
 

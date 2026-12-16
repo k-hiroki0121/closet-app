@@ -123,6 +123,29 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe "着用記録との関係" do
+    it "着用記録がある服は削除できない" do
+      item = build_item.tap(&:save!)
+      user.outfits.create!(worn_on: Date.new(2026, 12, 1)).items << item
+
+      expect(item.destroy).to be false
+      expect(Item.exists?(item.id)).to be true
+    end
+
+    it "着用記録がない服は削除できる" do
+      item = build_item.tap(&:save!)
+
+      expect(item.destroy).to be_truthy
+    end
+
+    it "ユーザーを削除すると、着用記録も服も、まとめて削除される" do
+      item = build_item.tap(&:save!)
+      user.outfits.create!(worn_on: Date.new(2026, 12, 1)).items << item
+
+      expect { user.destroy }.to change(Outfit, :count).by(-1).and change(Item, :count).by(-1)
+    end
+  end
+
   describe "ユーザーとの関係" do
     it "ユーザーを削除すると、その服も削除される" do
       build_item.save!

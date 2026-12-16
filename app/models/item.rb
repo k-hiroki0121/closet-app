@@ -2,6 +2,9 @@ class Item < ApplicationRecord
   include Garment
 
   belongs_to :user
+  # 着用記録のある服は削除できない
+  has_many :outfit_items, dependent: :restrict_with_error
+  has_many :outfits, through: :outfit_items
 
   enum :status, { active: "active", retired: "retired" }, validate: true
 
