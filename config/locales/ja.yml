@@ -3,6 +3,8 @@ ja:
     models:
       user: ユーザー
       item: 服
+      outfit: コーデ
+      outfit_item: コーデの服
     attributes:
       user:
         email_address: メールアドレス
@@ -19,6 +21,13 @@ ja:
         purchased_on: 購入日
         memo: メモ
         photo: 写真
+        outfit_items: 着用記録
+      outfit:
+        worn_on: 着た日
+        memo: メモ
+        items: 服
+      outfit_item:
+        item: 服
   garment:
     categories:
       tops: トップス

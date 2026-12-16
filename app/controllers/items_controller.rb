@@ -38,8 +38,12 @@ class ItemsController < ApplicationController
   end
 
   def destroy
-    @item.destroy
-    redirect_to items_path, notice: "服を削除しました", status: :see_other
+    if @item.destroy
+      redirect_to items_path, notice: "服を削除しました", status: :see_other
+    else
+      # 着用記録がある服は、履歴を残すため削除できない
+      redirect_to edit_item_path(@item), alert: "着用記録がある服は削除できません", status: :see_other
+    end
   end
 
   private
