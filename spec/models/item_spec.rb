@@ -73,6 +73,21 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe "写真" do
+    it "1枚添付でき、一覧用のサムネイルを作れる" do
+      item = build_item
+      item.photo.attach(io: File.open(Rails.root.join("spec/fixtures/files/sample.png")), filename: "sample.png", content_type: "image/png")
+      item.save!
+
+      expect(item.photo).to be_attached
+      expect(item.photo.variant(:thumb).processed).to be_present
+    end
+
+    it "写真がなくても登録できる" do
+      expect(build_item).to be_valid
+    end
+  end
+
   describe "ユーザーとの関係" do
     it "ユーザーを削除すると、その服も削除される" do
       build_item.save!
