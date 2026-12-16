@@ -1,9 +1,8 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# 本番では実行しない。`db:prepare` は DB を新規に作ったときにシードを自動実行するため、
+# ガードがないと、公開リポジトリに載っているパスワードのユーザーが本番にできてしまう。
+return unless Rails.env.development?
+
+# 依存の順に並べる。新しいデータを足したら、ここに追記する。
+%w[users items].each do |name|
+  load Rails.root.join("db/seeds/#{name}.rb")
+end
