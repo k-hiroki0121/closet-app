@@ -1,0 +1,82 @@
+require "rails_helper"
+
+RSpec.describe Item, type: :model do
+  let(:user) { User.create!(email_address: "owner@example.com", password: "password123") }
+
+  def build_item(**attrs)
+    user.items.new({
+      name: "白Tシャツ", category: "tops", subcategory: "tshirt", color: "white",
+      seasons: %w[spring summer]
+    }.merge(attrs))
+  end
+
+  describe "検証" do
+    it "必須の項目がそろっていれば有効" do
+      expect(build_item).to be_valid
+    end
+
+    it "カテゴリが一覧にないと無効" do
+      expect(build_item(category: "unknown")).not_to be_valid
+    end
+
+    it "サブカテゴリがカテゴリに合っていないと無効" do
+      item = build_item(category: "tops", subcategory: "pants")
+      expect(item).not_to be_valid
+      expect(item.errors).to include(:subcategory)
+    end
+
+    it "アクセサリーのサブカテゴリにネックレス・リング・ブレスレット・ピアス・イヤリングを選べる" do
+      %w[necklace ring bracelet pierce earring].each do |sub|
+        expect(build_item(category: "accessory", subcategory: sub)).to be_valid
+      end
+    end
+
+    it "どのカテゴリにも「その他」のサブカテゴリがある" do
+      Garment::CATEGORIES.each_key do |category|
+        expect(build_item(category: category, subcategory: "other")).to be_valid
+      end
+    end
+
+    it "色が一覧にないと無効" do
+      expect(build_item(color: "rainbow")).not_to be_valid
+    end
+
+    it "知らない季節が含まれると無効" do
+      expect(build_item(seasons: %w[summer monsoon])).not_to be_valid
+    end
+
+    it "季節は空でもよい" do
+      expect(build_item(seasons: [])).to be_valid
+    end
+
+    it "金額は0以上の整数だけ" do
+      expect(build_item(price: 3_980)).to be_valid
+      expect(build_item(price: nil)).to be_valid
+      expect(build_item(price: -1)).not_to be_valid
+      expect(build_item(price: 10.5)).not_to be_valid
+    end
+
+    it "ステータスは active か retired だけ" do
+      expect(build_item(status: "lost")).not_to be_valid
+    end
+
+    it "ユーザーがいないと無効" do
+      expect(Item.new(category: "tops", subcategory: "tshirt", color: "white")).not_to be_valid
+    end
+  end
+
+  describe "初期値" do
+    it "ステータスは active、季節は空の配列" do
+      item = user.items.new
+      expect(item).to be_active
+      expect(item.seasons).to eq []
+    end
+  end
+
+  describe "ユーザーとの関係" do
+    it "ユーザーを削除すると、その服も削除される" do
+      build_item.save!
+      expect { user.destroy }.to change(Item, :count).by(-1)
+    end
+  end
+end

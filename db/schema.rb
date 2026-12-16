@@ -10,9 +10,30 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_025026) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_054000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "items", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name"
+    t.string "category", null: false
+    t.string "subcategory", null: false
+    t.string "color", null: false
+    t.text "seasons", default: [], null: false, array: true
+    t.string "brand"
+    t.integer "price"
+    t.date "purchased_on"
+    t.string "status", default: "active", null: false
+    t.date "retired_on"
+    t.text "memo"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["seasons"], name: "index_items_on_seasons", using: :gin
+    t.index ["user_id", "category"], name: "index_items_on_user_id_and_category"
+    t.index ["user_id", "status"], name: "index_items_on_user_id_and_status"
+    t.index ["user_id"], name: "index_items_on_user_id"
+  end
 
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -31,5 +52,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_025026) do
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
+  add_foreign_key "items", "users"
   add_foreign_key "sessions", "users"
 end

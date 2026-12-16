@@ -1,0 +1,36 @@
+# 手持ちの服(Item)と検討中の服(Candidate)に共通する、列の選択肢と検証。
+module Garment
+  extend ActiveSupport::Concern
+
+  CATEGORIES = {
+    "tops"      => %w[tshirt shirt polo knit vest hoodie sweat cardigan jersey tank other],
+    "bottoms"   => %w[denim slacks chino cargo sweatpants skirt shorts other],
+    "outer"     => %w[tailored denim_jacket riders blouson nylon down chester trench coat other],
+    "onepiece"  => %w[dress allinone other],
+    "shoes"     => %w[sneakers slipon boots dress loafers moccasin pumps sandals other],
+    "bag"       => %w[tote backpack shoulder handbag boston body clutch business other],
+    "accessory" => %w[hat scarf belt necklace ring bracelet pierce earring watch glasses socks other]
+  }.freeze
+  COLORS  = %w[white black gray navy blue red pink green beige brown yellow purple orange silver gold other].freeze
+  SEASONS = %w[spring summer autumn winter].freeze
+
+  included do
+    validates :category, inclusion: { in: CATEGORIES.keys }
+    validates :color,    inclusion: { in: COLORS }
+    validates :price, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
+    validate :subcategory_matches_category
+    validate :seasons_are_known
+  end
+
+  private
+
+  def subcategory_matches_category
+    return if CATEGORIES.fetch(category, []).include?(subcategory)
+
+    errors.add(:subcategory, :inclusion)
+  end
+
+  def seasons_are_known
+    errors.add(:seasons, :inclusion) unless (seasons - SEASONS).empty?
+  end
+end
