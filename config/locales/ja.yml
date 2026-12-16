@@ -2,8 +2,121 @@ ja:
   activerecord:
     models:
       user: ユーザー
+      item: 服
     attributes:
       user:
         email_address: メールアドレス
         password: パスワード
         password_confirmation: パスワード(確認)
+      item:
+        name: 名前
+        category: カテゴリ
+        subcategory: サブカテゴリ
+        color: 色
+        seasons: 季節
+        brand: ブランド
+        price: 価格
+        purchased_on: 購入日
+        memo: メモ
+        photo: 写真
+  garment:
+    categories:
+      tops: トップス
+      bottoms: ボトムス
+      outer: アウター
+      onepiece: ワンピース・オールインワン
+      shoes: シューズ
+      bag: バッグ
+      accessory: アクセサリー
+    subcategories:
+      tops:
+        tshirt: Tシャツ・カットソー
+        shirt: シャツ・ブラウス
+        polo: ポロシャツ
+        knit: ニット・セーター
+        vest: ベスト
+        hoodie: パーカー
+        sweat: スウェット
+        cardigan: カーディガン
+        jersey: ジャージ
+        tank: タンクトップ・キャミソール
+        other: その他トップス
+      bottoms:
+        denim: デニムパンツ
+        slacks: スラックス
+        chino: チノパンツ
+        cargo: カーゴパンツ
+        sweatpants: スウェットパンツ
+        skirt: スカート
+        shorts: ショートパンツ
+        other: その他ボトムス
+      outer:
+        tailored: テーラードジャケット
+        denim_jacket: デニムジャケット
+        riders: ライダースジャケット
+        blouson: ブルゾン・ミリタリー
+        nylon: ナイロンジャケット・マウンテンパーカー
+        down: ダウン
+        chester: チェスターコート
+        trench: トレンチコート・ステンカラーコート
+        coat: その他コート
+        other: その他アウター
+      onepiece:
+        dress: ワンピース・ドレス
+        allinone: オールインワン・サロペット
+        other: その他
+      shoes:
+        sneakers: スニーカー
+        slipon: スリッポン
+        boots: ブーツ
+        dress: ドレスシューズ
+        loafers: ローファー
+        moccasin: モカシン・デッキシューズ
+        pumps: パンプス
+        sandals: サンダル
+        other: その他シューズ
+      bag:
+        tote: トートバッグ
+        backpack: リュック
+        shoulder: ショルダーバッグ
+        handbag: ハンドバッグ
+        boston: ボストンバッグ
+        body: ボディバッグ・ウエストポーチ
+        clutch: クラッチバッグ
+        business: ビジネスバッグ
+        other: その他バッグ
+      accessory:
+        hat: 帽子
+        scarf: マフラー・スカーフ
+        belt: ベルト
+        necklace: ネックレス
+        ring: リング
+        bracelet: ブレスレット
+        pierce: ピアス
+        earring: イヤリング
+        watch: 腕時計
+        glasses: メガネ
+        socks: 靴下
+        other: その他アクセサリー
+    colors:
+      white: 白
+      black: 黒
+      gray: グレー
+      navy: ネイビー
+      blue: 青
+      red: 赤
+      pink: ピンク
+      green: 緑
+      beige: ベージュ
+      brown: 茶
+      yellow: 黄
+      purple: 紫
+      orange: オレンジ
+      silver: シルバー
+      gold: ゴールド
+      other: その他
+    seasons:
+      spring: 春
+      summer: 夏
+      autumn: 秋
+      winter: 冬

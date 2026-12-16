@@ -1,0 +1,38 @@
+<div class="mx-auto md:w-2/3 w-full">
+  <% if notice = flash[:notice] %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-bold text-3xl">服の一覧</h1>
+    <%= link_to "服を登録", new_item_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+  </div>
+
+  <% if @items.empty? %>
+    <p class="text-gray-600">まだ服が登録されていません。</p>
+  <% else %>
+    <ul class="divide-y">
+      <% @items.each do |item| %>
+        <li class="flex items-center gap-4 py-3">
+          <% if item.photo.attached? %>
+            <%= image_tag item.photo.variant(:thumb), class: "w-16 h-16 object-cover rounded-md", alt: item.name %>
+          <% else %>
+            <div class="w-16 h-16 rounded-md bg-gray-100"></div>
+          <% end %>
+          <div class="flex-1">
+            <p class="font-medium"><%= item.name %></p>
+            <p class="text-sm text-gray-600">
+              <%= category_label(item) %> / <%= subcategory_label(item) %> / <%= color_label(item) %>
+              <% if item.seasons.any? %> / <%= seasons_label(item) %><% end %>
+            </p>
+          </div>
+          <%= link_to "編集", edit_item_path(item), class: "text-blue-600 hover:underline" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="mt-8">
+    <%= link_to "トップへ", root_path, class: "text-gray-600 hover:underline" %>
+  </div>
+</div>

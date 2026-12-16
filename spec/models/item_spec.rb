@@ -15,6 +15,10 @@ RSpec.describe Item, type: :model do
       expect(build_item).to be_valid
     end
 
+    it "名前が空だと無効" do
+      expect(build_item(name: "")).not_to be_valid
+    end
+
     it "カテゴリが一覧にないと無効" do
       expect(build_item(category: "unknown")).not_to be_valid
     end

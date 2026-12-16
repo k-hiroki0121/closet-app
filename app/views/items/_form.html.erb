@@ -1,0 +1,85 @@
+<%= form_with model: item, class: "space-y-5",
+      data: { controller: "category-select",
+              category_select_options_value: subcategory_options_by_category.to_json } do |form| %>
+  <% if item.errors.any? %>
+    <div class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-lg">
+      <ul class="list-disc ml-5">
+        <% item.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, class: "block font-medium" %>
+    <%= form.text_field :name, required: true, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <%= form.label :category, class: "block font-medium" %>
+    <%= form.select :category, category_options, { prompt: "選択してください" },
+          required: true,
+          class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full",
+          data: { category_select_target: "category", action: "change->category-select#change" } %>
+  </div>
+
+  <div>
+    <%= form.label :subcategory, class: "block font-medium" %>
+    <%= form.select :subcategory, subcategory_options(item.category), { prompt: "選択してください" },
+          required: true,
+          class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full",
+          data: { category_select_target: "subcategory" } %>
+  </div>
+
+  <div>
+    <%= form.label :color, class: "block font-medium" %>
+    <%= form.select :color, color_options, { prompt: "選択してください" },
+          required: true,
+          class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <p class="font-medium"><%= Item.human_attribute_name(:seasons) %></p>
+    <div class="mt-2 flex gap-4">
+      <%= form.collection_check_boxes :seasons, season_options, :last, :first do |box| %>
+        <label class="flex items-center gap-1">
+          <%= box.check_box %> <%= box.text %>
+        </label>
+      <% end %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :brand, class: "block font-medium" %>
+    <%= form.text_field :brand, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <%= form.label :price, class: "block font-medium" %>
+    <%= form.number_field :price, min: 0, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <%= form.label :purchased_on, class: "block font-medium" %>
+    <%= form.date_field :purchased_on, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <%= form.label :memo, class: "block font-medium" %>
+    <%= form.text_area :memo, rows: 3, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div>
+    <%= form.label :photo, class: "block font-medium" %>
+    <% if item.persisted? && item.photo.attached? %>
+      <%= image_tag item.photo.variant(:thumb), class: "mt-2 w-40 rounded-md", alt: item.name %>
+    <% end %>
+    <%= form.file_field :photo, accept: "image/*", class: "block mt-2 w-full" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= form.submit class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= link_to "一覧に戻る", items_path, class: "text-gray-600 hover:underline" %>
+  </div>
+<% end %>
