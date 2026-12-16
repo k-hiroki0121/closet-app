@@ -19,6 +19,7 @@ module Garment
       attachable.variant :thumb, resize_to_limit: [ 400, 400 ]
     end
 
+    validates :name, presence: true
     validates :category, inclusion: { in: CATEGORIES.keys }
     validates :color,    inclusion: { in: COLORS }
     validates :price, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true

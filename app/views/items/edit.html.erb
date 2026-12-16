@@ -1,0 +1,10 @@
+<div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-3xl mb-6">服を編集</h1>
+  <%= render "form", item: @item %>
+
+  <div class="mt-8 border-t pt-5">
+    <%= button_to "この服を削除", item_path(@item), method: :delete,
+          form: { data: { turbo_confirm: "「#{@item.name}」を削除しますか?(元に戻せません)" } },
+          class: "rounded-md px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium cursor-pointer" %>
+  </div>
+</div>
