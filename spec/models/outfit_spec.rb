@@ -35,6 +35,16 @@ RSpec.describe Outfit, type: :model do
       expect(other_user.outfits.new(worn_on: Date.new(2026, 12, 1))).to be_valid
     end
 
+    it "画面から記録するとき(:form)は、服が1つ以上必要" do
+      outfit = user.outfits.new(worn_on: Date.new(2026, 12, 1))
+
+      expect(outfit.valid?(:form)).to be false
+      expect(outfit.errors[:items]).to be_present
+
+      outfit.items << create_item
+      expect(outfit.valid?(:form)).to be true
+    end
+
     it "バリデーションを通らなくても、DB の一意制約で二重登録を防ぐ" do
       user.outfits.create!(worn_on: Date.new(2026, 12, 1))
 
