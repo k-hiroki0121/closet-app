@@ -3,7 +3,13 @@ class OutfitsController < ApplicationController
   before_action :load_items, only: %i[new edit]
 
   def index
-    @outfits = Current.user.outfits.includes(items: { photo_attachment: :blob }).order(worn_on: :desc)
+    @month = parse_month(params[:month]) || Date.current.beginning_of_month
+
+    # 表示中の月のコーデだけを取り、日付で引けるようにする(1日1コーデなので、日付は重ならない)
+    @outfits_by_date = Current.user.outfits
+                              .where(worn_on: @month.beginning_of_month..@month.end_of_month)
+                              .includes(items: { photo_attachment: :blob })
+                              .index_by(&:worn_on)
   end
 
   def new
@@ -51,8 +57,7 @@ class OutfitsController < ApplicationController
     @items = Current.user.items.active.with_attached_photo.order(created_at: :desc)
   end
 
-  # 保存済みのコーデの服を差し替えると、その場で DB に反映される。
-  # 検証に失敗したときに、中途半端に変わらないよう、トランザクションで包む。
+  # 保存済みのコーデの服を差し替える
   def save_outfit
     saved = false
 
@@ -73,6 +78,13 @@ class OutfitsController < ApplicationController
 
   def outfit_params
     params.expect(outfit: [ :worn_on, :memo, { item_ids: [] } ])
+  end
+
+  # 指定の文字列を、その月の1日にする。
+  def parse_month(value)
+    Date.strptime(value.to_s, "%Y-%m")
+  rescue Date::Error
+    nil
   end
 
   def parse_date(value)
