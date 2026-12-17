@@ -1,0 +1,40 @@
+<div class="mx-auto w-full max-w-5xl">
+  <% if notice = flash[:notice] %>
+    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
+  <% end %>
+
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="font-bold text-3xl">コーデの記録</h1>
+    <%= link_to "コーデを記録", new_outfit_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium" %>
+  </div>
+
+  <% if @outfits.empty? %>
+    <p class="text-gray-600">まだコーデが記録されていません。</p>
+  <% else %>
+    <ul class="divide-y">
+      <% @outfits.each do |outfit| %>
+        <li class="py-4">
+          <div class="flex items-center justify-between">
+            <p class="font-medium"><%= l(outfit.worn_on, format: "%Y年%-m月%-d日(%a)") %></p>
+            <%= link_to "編集", edit_outfit_path(outfit), class: "text-blue-600 hover:underline" %>
+          </div>
+          <ul class="mt-2 flex flex-wrap gap-2">
+            <% outfit.items.each do |item| %>
+              <li class="w-16">
+                <% if item.photo.attached? %>
+                  <%= image_tag item.photo.variant(:thumb), class: "w-16 h-16 object-cover rounded-md", alt: item.name %>
+                <% else %>
+                  <div class="w-16 h-16 rounded-md bg-gray-100"></div>
+                <% end %>
+                <p class="text-xs truncate"><%= item.name %></p>
+              </li>
+            <% end %>
+          </ul>
+          <% if outfit.memo.present? %>
+            <p class="mt-2 text-sm text-gray-600"><%= outfit.memo %></p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

@@ -30,7 +30,7 @@
           <%= link_to "Closet App", root_path, class: "font-bold text-lg" %>
           <div class="flex items-center gap-4 text-sm">
             <%= link_to "服の一覧", items_path, class: "py-2 hover:underline" %>
-            <%= link_to "服を登録", new_item_path, class: "py-2 hover:underline" %>
+            <%= link_to "コーデ", outfits_path, class: "py-2 hover:underline" %>
             <%= button_to "ログアウト", session_path, method: :delete, form: { class: "inline" },
                   class: "py-2 text-gray-600 hover:underline cursor-pointer" %>
           </div>

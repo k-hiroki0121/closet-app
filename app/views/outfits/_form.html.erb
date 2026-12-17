@@ -1,0 +1,66 @@
+<%= form_with model: outfit, class: "space-y-5" do |form| %>
+  <% if outfit.errors.any? %>
+    <div class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-lg">
+      <ul class="list-disc ml-5">
+        <% outfit.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :worn_on, class: "block font-medium" %>
+    <%= form.date_field :worn_on, required: true, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full sm:w-auto" %>
+  </div>
+
+  <div data-controller="outfit-picker">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="font-medium">着た服</p>
+        <p class="text-sm text-gray-600" data-outfit-picker-target="count"></p>
+      </div>
+      <%= select_tag :category_filter, options_for_select(category_options), include_blank: "すべてのカテゴリ",
+            class: "rounded-md border border-gray-400 px-3 py-2",
+            data: { outfit_picker_target: "category", action: "change->outfit-picker#filter" } %>
+    </div>
+
+    <% selected_ids = outfit.items.map(&:id) %>
+    <% if items.empty? %>
+      <p class="mt-4 text-gray-600">
+        まだ服が登録されていません。<%= link_to "服を登録する", new_item_path, class: "text-blue-600 underline" %>
+      </p>
+    <% else %>
+      <ul class="mt-4 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3"
+          data-action="change->outfit-picker#updateCount">
+        <% items.each do |item| %>
+          <li data-outfit-picker-target="card" data-category="<%= item.category %>">
+            <label class="block relative cursor-pointer">
+              <input type="checkbox" name="outfit[item_ids][]" value="<%= item.id %>"
+                     <%= "checked" if selected_ids.include?(item.id) %> class="peer sr-only">
+              <div class="rounded-md overflow-hidden peer-checked:ring-4 peer-checked:ring-blue-600 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-300">
+                <% if item.photo.attached? %>
+                  <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover", alt: item.name %>
+                <% else %>
+                  <div class="w-full aspect-square bg-gray-100"></div>
+                <% end %>
+              </div>
+              <span class="absolute top-1 right-1 hidden peer-checked:flex items-center justify-center w-6 h-6 rounded-full bg-blue-600 text-white text-sm">✓</span>
+              <p class="mt-1 text-xs truncate"><%= item.name %></p>
+            </label>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.label :memo, class: "block font-medium" %>
+    <%= form.text_area :memo, rows: 2, class: "block shadow-sm rounded-md border border-gray-400 px-3 py-2 mt-2 w-full" %>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <%= form.submit "保存する", class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium cursor-pointer" %>
+    <%= link_to "一覧に戻る", outfits_path, class: "text-gray-600 hover:underline" %>
+  </div>
+<% end %>

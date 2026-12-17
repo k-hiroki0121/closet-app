@@ -5,7 +5,7 @@ RSpec.describe "共通レイアウト", type: :request do
     sign_in(create_user)
     get items_path
 
-    expect(response.body).to include("服を登録")
+    expect(response.body).to include("コーデ")
     expect(response.body).to include("ログアウト")
   end
 
