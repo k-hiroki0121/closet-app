@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "コーデの記録", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:user) { create_user }
   let(:other_user) { create_user(email_address: "other@example.com") }
 
@@ -32,18 +34,83 @@ RSpec.describe "コーデの記録", type: :request do
   context "ログイン済み" do
     before { sign_in(user) }
 
-    describe "一覧" do
-      it "自分のコーデだけが、日付の新しい順に表示される" do
-        user.outfits.create!(worn_on: Date.new(2026, 12, 1), memo: "古いコーデ").items << shirt
-        user.outfits.create!(worn_on: Date.new(2026, 12, 10), memo: "新しいコーデ").items << denim
-        other_user.outfits.create!(worn_on: Date.new(2026, 12, 5), memo: "他人のコーデ").items << others_item
+    describe "一覧(カレンダー)" do
+      around { |example| travel_to(Time.zone.local(2026, 12, 17, 12, 0)) { example.run } }
 
+      it "今月のカレンダーが表示される" do
         get outfits_path
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("古いコーデ", "新しいコーデ")
-        expect(response.body).not_to include("他人のコーデ")
-        expect(response.body.index("新しいコーデ")).to be < response.body.index("古いコーデ")
+        expect(response.body).to include("2026年12月")
+      end
+
+      it "記録がある日は編集画面へ、ない日はその日付の記録フォームへのリンクになる" do
+        outfit = user.outfits.create!(worn_on: Date.new(2026, 12, 10))
+        outfit.items << shirt
+
+        get outfits_path
+
+        expect(response.body).to include(%(href="#{edit_outfit_path(outfit)}"))
+        expect(response.body).to include(%(href="#{new_outfit_path(worn_on: '2026-12-11')}"))
+        expect(response.body).not_to include(%(href="#{new_outfit_path(worn_on: '2026-12-10')}"))
+      end
+
+      it "コーデに含まれる服の写真が、その日のマスに出る" do
+        shirt.photo.attach(io: File.open(Rails.root.join("spec/fixtures/files/sample.png")), filename: "sample.png", content_type: "image/png")
+        user.outfits.create!(worn_on: Date.new(2026, 12, 10)).items << shirt
+
+        get outfits_path
+
+        expect(response.body).to include('alt="白Tシャツ"')
+      end
+
+      it "他のユーザーのコーデは出ない" do
+        others_outfit = other_user.outfits.create!(worn_on: Date.new(2026, 12, 10))
+        others_outfit.items << others_item
+
+        get outfits_path
+
+        expect(response.body).not_to include(edit_outfit_path(others_outfit))
+        expect(response.body).to include(%(href="#{new_outfit_path(worn_on: '2026-12-10')}"))
+      end
+
+      it "月を指定して、前の月や次の月を表示できる" do
+        november = user.outfits.create!(worn_on: Date.new(2026, 11, 20))
+        november.items << shirt
+
+        get outfits_path, params: { month: "2026-11" }
+
+        expect(response.body).to include("2026年11月")
+        expect(response.body).to include(edit_outfit_path(november))
+      end
+
+      it "表示中の月以外のコーデは、リンクにならない" do
+        november = user.outfits.create!(worn_on: Date.new(2026, 11, 20))
+        november.items << shirt
+
+        get outfits_path
+
+        expect(response.body).not_to include(edit_outfit_path(november))
+      end
+
+      it "前の月・次の月・今月へのリンクがある" do
+        get outfits_path, params: { month: "2026-11" }
+
+        expect(response.body).to include("month=2026-10", "month=2026-12")
+        expect(response.body).to include("今月")
+      end
+
+      it "今月を表示しているときは、今月リンクを出さない" do
+        get outfits_path
+
+        expect(response.body).not_to include(">今月<")
+      end
+
+      it "不正な月の指定は、今月にもどる" do
+        get outfits_path, params: { month: "abc" }
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("2026年12月")
       end
     end
 
