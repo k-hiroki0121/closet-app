@@ -1,5 +1,5 @@
 class OutfitsController < ApplicationController
-  before_action :set_outfit, only: %i[edit update]
+  before_action :set_outfit, only: %i[edit update destroy]
   before_action :load_items, only: %i[new edit]
 
   def index
@@ -67,6 +67,12 @@ class OutfitsController < ApplicationController
       load_items
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # コーデを消しても、服は消えない
+  def destroy
+    @outfit.destroy!
+    redirect_to outfits_path, notice: "コーデを削除しました", status: :see_other
   end
 
   private

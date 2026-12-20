@@ -31,6 +31,10 @@ RSpec.describe "コーデの記録", type: :request do
 
       expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
       expect(response).to redirect_to(new_session_path)
+
+      outfit = create_user(email_address: "owner@example.com").outfits.create!(worn_on: Date.new(2026, 12, 17))
+      expect { delete outfit_path(outfit) }.not_to change(Outfit, :count)
+      expect(response).to redirect_to(new_session_path)
     end
   end
 
@@ -277,6 +281,44 @@ RSpec.describe "コーデの記録", type: :request do
         post outfits_path, params: outfit_params(worn_on: "")
 
         expect(response.body).to match(/value="#{shirt.id}"\s+checked/)
+      end
+    end
+
+    describe "削除" do
+      let!(:outfit) do
+        user.outfits.create!(worn_on: Date.new(2026, 12, 17), memo: "消すコーデ").tap { |o| o.items << [ shirt, denim ] }
+      end
+
+      it "コーデが削除され、一覧に移動する(服は残る)" do
+        items_before = Item.count
+
+        expect { delete outfit_path(outfit) }
+          .to change(Outfit, :count).by(-1)
+          .and change(OutfitItem, :count).by(-2)
+
+        expect(Item.count).to eq items_before
+        expect(response).to redirect_to(outfits_path)
+        expect(response).to have_http_status(:see_other)
+        expect(flash[:notice]).to eq "コーデを削除しました"
+      end
+
+      it "削除したあと、同じ日に、あらためて記録できる" do
+        delete outfit_path(outfit)
+
+        post outfits_path, params: outfit_params(worn_on: "2026-12-17", item_ids: [ shirt.id ])
+        expect(user.outfits.find_by(worn_on: Date.new(2026, 12, 17)).items).to contain_exactly(shirt)
+      end
+
+      it "編集画面に、削除ボタンがある" do
+        get edit_outfit_path(outfit)
+        expect(response.body).to include("このコーデを削除")
+      end
+
+      it "他のユーザーのコーデは、削除できない(404)" do
+        others_outfit = other_user.outfits.create!(worn_on: Date.new(2026, 12, 17))
+
+        expect { delete outfit_path(others_outfit) }.not_to change(Outfit, :count)
+        expect(response).to have_http_status(:not_found)
       end
     end
 
