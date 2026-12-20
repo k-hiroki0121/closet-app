@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   resource :session
   resource :registration, only: %i[ new create ]
   resources :items, except: :show
-  resources :outfits, only: %i[ index new create edit update ]
+  resources :outfits, only: %i[ index new create edit update ] do
+    post :copy_last, on: :collection
+  end
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.

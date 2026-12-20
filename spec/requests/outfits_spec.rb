@@ -28,6 +28,9 @@ RSpec.describe "コーデの記録", type: :request do
 
       expect { post outfits_path, params: outfit_params }.not_to change(Outfit, :count)
       expect(response).to redirect_to(new_session_path)
+
+      expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+      expect(response).to redirect_to(new_session_path)
     end
   end
 
@@ -111,6 +114,78 @@ RSpec.describe "コーデの記録", type: :request do
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("2026年12月")
+      end
+    end
+
+    describe "前回のコーデをコピー" do
+      around { |example| travel_to(Time.zone.local(2026, 12, 20, 12, 0)) { example.run } }
+
+      def record(owner, date, items, memo: nil)
+        owner.outfits.create!(worn_on: date, items: items, memo: memo)
+      end
+
+      it "直近のコーデの服が、今日のコーデとして記録される(メモはコピーしない)" do
+        record(user, "2026-12-10", [ shirt ])
+        record(user, "2026-12-18", [ shirt, denim ], memo: "雨だった")
+
+        expect { post copy_last_outfits_path }.to change(user.outfits, :count).by(1)
+
+        copied = user.outfits.find_by!(worn_on: Date.new(2026, 12, 20))
+        expect(copied.items).to contain_exactly(shirt, denim)
+        expect(copied.memo).to be_blank
+        expect(response).to redirect_to(outfits_path)
+        expect(flash[:notice]).to include("12月18日")
+      end
+
+      it "手放した服は、コピーしない" do
+        record(user, "2026-12-18", [ shirt, denim ])
+        denim.update!(status: :retired)
+
+        post copy_last_outfits_path
+
+        expect(user.outfits.find_by!(worn_on: Date.new(2026, 12, 20)).items).to contain_exactly(shirt)
+      end
+
+      it "前回の服がすべて手放した服なら、記録せず、メッセージを出す" do
+        record(user, "2026-12-18", [ shirt ])
+        shirt.update!(status: :retired)
+
+        expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+        expect(response).to redirect_to(outfits_path)
+        expect(flash[:alert]).to be_present
+      end
+
+      it "前回のコーデがなければ、記録せず、メッセージを出す" do
+        expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+        expect(response).to redirect_to(outfits_path)
+        expect(flash[:alert]).to be_present
+      end
+
+      it "今日すでに記録があれば、その編集画面に移動する" do
+        record(user, "2026-12-18", [ shirt ])
+        today = record(user, "2026-12-20", [ denim ])
+
+        expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+        expect(response).to redirect_to(edit_outfit_path(today))
+      end
+
+      it "今日より後の日付のコーデは、コピー元にしない" do
+        record(user, "2026-12-25", [ shirt ])
+
+        expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+        expect(flash[:alert]).to be_present
+      end
+
+      it "他のユーザーのコーデは、コピー元にしない" do
+        record(other_user, "2026-12-18", [ others_item ])
+
+        expect { post copy_last_outfits_path }.not_to change(Outfit, :count)
+        expect(flash[:alert]).to be_present
+      end
+
+      it "一覧にボタンが出る" do
+        get outfits_path
+        expect(response.body).to include("前回と同じコーデで、今日を記録")
       end
     end
 
