@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   resource :session
   resource :registration, only: %i[ new create ]
   resources :items, except: :show
-  resources :outfits, only: %i[ index new create edit update ] do
+  resources :outfits, only: %i[ index new create edit update destroy ] do
     post :copy_last, on: :collection
   end
 

@@ -5,4 +5,10 @@
 
   <h1 class="font-bold text-3xl mb-6">コーデを編集</h1>
   <%= render "form", outfit: @outfit, items: @items %>
+
+  <div class="mt-8 border-t pt-5">
+    <%= button_to "このコーデを削除", outfit_path(@outfit), method: :delete,
+          form: { data: { turbo_confirm: "#{l(@outfit.worn_on, format: "%-m月%-d日")}のコーデを削除しますか?(元に戻せません)" } },
+          class: "rounded-md px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium cursor-pointer" %>
+  </div>
 </div>
