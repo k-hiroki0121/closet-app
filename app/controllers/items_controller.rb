@@ -1,14 +1,18 @@
 class ItemsController < ApplicationController
-  before_action :set_item, only: %i[edit update destroy]
+  before_action :set_item, only: %i[edit update destroy retire]
 
   def index
     @filters = filter_params
-    @items = Current.user.items.with_attached_photo
-                     .by_category(@filters[:category])
-                     .by_color(@filters[:color])
-                     .in_season(@filters[:season])
-                     .order(created_at: :desc)
-                     .load
+    @show_retired = @filters[:show_retired] == "1"
+
+    # 手放した服は、指定がなければ表示しない
+    items = Current.user.items.with_attached_photo
+    items = items.active unless @show_retired
+    @items = items.by_category(@filters[:category])
+                  .by_color(@filters[:color])
+                  .in_season(@filters[:season])
+                  .order(created_at: :desc)
+                  .load
     @filtered = @filters.to_h.values.any?(&:present?)
   end
 
@@ -46,6 +50,12 @@ class ItemsController < ApplicationController
     end
   end
 
+  # 手放す(削除ではない)。コーデの履歴は残る
+  def retire
+    @item.retire!
+    redirect_to items_path, notice: "「#{@item.name}」を手放しました", status: :see_other
+  end
+
   private
 
   # 他のユーザーの服は current user 経由では見つからず、404 になる
@@ -55,7 +65,7 @@ class ItemsController < ApplicationController
 
   # 絞り込み条件。文字列以外(category[]=… など)は取り除かれる
   def filter_params
-    params.permit(:category, :color, :season)
+    params.permit(:category, :color, :season, :show_retired)
   end
 
   def item_params

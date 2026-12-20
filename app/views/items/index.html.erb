@@ -25,6 +25,10 @@
             class: "block w-full rounded-md border border-gray-400 px-3 py-2 mt-1" %>
     </div>
     <%= form.submit "絞り込む", name: nil, class: "w-full rounded-md px-3.5 py-2.5 bg-gray-800 hover:bg-gray-700 text-white font-medium cursor-pointer" %>
+    <label class="col-span-2 sm:col-span-4 flex items-center gap-2 text-sm">
+      <%= check_box_tag :show_retired, "1", @show_retired, class: "rounded border-gray-400" %>
+      手放した服も表示
+    </label>
     <% if @filtered %>
       <%= link_to "条件をクリア", items_path, class: "col-span-2 sm:col-span-4 text-sm text-gray-600 hover:underline" %>
     <% end %>
@@ -39,13 +43,18 @@
   <% else %>
     <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
       <% @items.each do |item| %>
-        <li>
+        <li class="<%= "opacity-60" if item.retired? %>">
           <%= link_to edit_item_path(item), class: "block group" do %>
-            <% if item.photo.attached? %>
-              <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover rounded-md group-hover:opacity-80", alt: item.name %>
-            <% else %>
-              <div class="w-full aspect-square rounded-md bg-gray-100 group-hover:bg-gray-200"></div>
-            <% end %>
+            <div class="relative">
+              <% if item.photo.attached? %>
+                <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover rounded-md group-hover:opacity-80", alt: item.name %>
+              <% else %>
+                <div class="w-full aspect-square rounded-md bg-gray-100 group-hover:bg-gray-200"></div>
+              <% end %>
+              <% if item.retired? %>
+                <span class="absolute top-1 left-1 rounded bg-gray-800 px-1.5 py-0.5 text-xs text-white">手放した</span>
+              <% end %>
+            </div>
             <p class="mt-2 font-medium truncate"><%= item.name %></p>
             <p class="text-xs text-gray-600 truncate"><%= subcategory_label(item) %> / <%= color_label(item) %></p>
           <% end %>
