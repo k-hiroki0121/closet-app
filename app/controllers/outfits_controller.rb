@@ -34,6 +34,29 @@ class OutfitsController < ApplicationController
     end
   end
 
+  # 直近のコーデの服を、今日のコーデとしてコピーして記録する(メモはコピーしない)
+  def copy_last
+    today = Date.current
+
+    if (existing = Current.user.outfits.find_by(worn_on: today))
+      return redirect_to edit_outfit_path(existing), notice: "今日はすでに記録があるので、編集画面を開きました"
+    end
+
+    last = Current.user.outfits.where(worn_on: ...today).order(worn_on: :desc).first
+    return redirect_to outfits_path, alert: "コピーできる前回のコーデがありません" if last.nil?
+
+    # 手放した服は、コピーしない
+    items = last.items.active.to_a
+    return redirect_to outfits_path, alert: "前回のコーデの服は、すべて手放しているので、コピーできません" if items.empty?
+
+    outfit = Current.user.outfits.new(worn_on: today, items: items)
+    if outfit.save(context: :form)
+      redirect_to outfits_path, notice: "#{I18n.l(last.worn_on, format: "%-m月%-d日")}のコーデをコピーして、今日のコーデを記録しました"
+    else
+      redirect_to outfits_path, alert: outfit.errors.full_messages.to_sentence
+    end
+  end
+
   def edit
   end
 
