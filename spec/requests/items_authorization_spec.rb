@@ -32,6 +32,10 @@ RSpec.describe "服へのアクセス制限", type: :request do
 
       expect { delete item_path(others_item) }.not_to change(Item, :count)
       expect(response).to redirect_to(new_session_path)
+
+      post retire_item_path(others_item)
+      expect(response).to redirect_to(new_session_path)
+      expect(others_item.reload).to be_active
     end
   end
 
@@ -53,6 +57,13 @@ RSpec.describe "服へのアクセス制限", type: :request do
     it "削除できない(404)" do
       expect { delete item_path(others_item) }.not_to change(Item, :count)
       expect(response).to have_http_status(:not_found)
+    end
+
+    it "手放せない(404)" do
+      post retire_item_path(others_item)
+
+      expect(response).to have_http_status(:not_found)
+      expect(others_item.reload).to be_active
     end
 
     it "存在しないIDと同じ応答になる(服があるかどうかを、外から区別できない)" do

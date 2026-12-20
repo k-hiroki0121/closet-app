@@ -152,4 +152,45 @@ RSpec.describe Item, type: :model do
       expect { user.destroy }.to change(Item, :count).by(-1)
     end
   end
+
+  describe "#retire!" do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it "手放した状態にして、手放した日を記録する" do
+      item = build_item.tap(&:save!)
+
+      travel_to(Time.zone.local(2026, 12, 20, 12, 0)) { item.retire! }
+
+      expect(item.reload).to be_retired
+      expect(item.retired_on).to eq Date.new(2026, 12, 20)
+    end
+
+    it "すでに手放している服は、手放した日を変えない" do
+      item = build_item.tap(&:save!)
+      travel_to(Time.zone.local(2026, 12, 20, 12, 0)) { item.retire! }
+
+      travel_to(Time.zone.local(2026, 12, 25, 12, 0)) { item.retire! }
+
+      expect(item.reload.retired_on).to eq Date.new(2026, 12, 20)
+    end
+
+    it "着用記録のある服を手放しても、記録は残る" do
+      item = build_item.tap(&:save!)
+      outfit = user.outfits.create!(worn_on: Date.new(2026, 12, 1))
+      outfit.items << item
+
+      item.retire!
+
+      expect(outfit.reload.items).to contain_exactly(item)
+    end
+
+    it "active スコープには、手放した服が含まれない" do
+      kept = build_item(name: "残す服").tap(&:save!)
+      gone = build_item(name: "手放す服").tap(&:save!)
+      gone.retire!
+
+      expect(user.items.active).to contain_exactly(kept)
+      expect(user.items.retired).to contain_exactly(gone)
+    end
+  end
 end

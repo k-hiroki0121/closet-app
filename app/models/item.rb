@@ -8,6 +8,13 @@ class Item < ApplicationRecord
 
   enum :status, { active: "active", retired: "retired" }, validate: true
 
+  # 手放す。コーデの着用履歴は残る
+  def retire!
+    return if retired?
+
+    update!(status: :retired, retired_on: Date.current)
+  end
+
   # 絞り込み用。条件が空(nil / "")のときは、絞り込まずに全件を返す
   scope :by_category, ->(category) { where(category: category) if category.present? }
   scope :by_color, ->(color) { where(color: color) if color.present? }

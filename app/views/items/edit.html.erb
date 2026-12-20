@@ -6,7 +6,17 @@
   <h1 class="font-bold text-3xl mb-6">服を編集</h1>
   <%= render "form", item: @item %>
 
-  <div class="mt-8 border-t pt-5">
+  <div class="mt-8 border-t pt-5 space-y-4">
+    <% if @item.retired? %>
+      <p class="text-gray-600">
+        この服は、<%= @item.retired_on ? l(@item.retired_on, format: "%Y年%-m月%-d日") : "" %>に手放しました。
+      </p>
+    <% else %>
+      <%= button_to "この服を手放す", retire_item_path(@item), method: :post,
+            form: { data: { turbo_confirm: "「#{@item.name}」を手放しますか?(コーデの履歴は残ります。一覧には、既定で表示されなくなります)" } },
+            class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium cursor-pointer" %>
+    <% end %>
+
     <%= button_to "この服を削除", item_path(@item), method: :delete,
           form: { data: { turbo_confirm: "「#{@item.name}」を削除しますか?(元に戻せません)" } },
           class: "rounded-md px-3.5 py-2.5 bg-red-50 hover:bg-red-100 text-red-600 font-medium cursor-pointer" %>

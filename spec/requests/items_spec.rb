@@ -40,6 +40,26 @@ RSpec.describe "服の登録・編集・削除", type: :request do
         expect(response.body).not_to include("他人の服")
       end
 
+      it "手放した服は、既定では表示されない" do
+        create_item_for(user, name: "着ている服")
+        create_item_for(user, name: "古い服").retire!
+
+        get items_path
+
+        expect(response.body).to include("着ている服")
+        expect(response.body).not_to include("古い服")
+      end
+
+      it "「手放した服も表示」を選ぶと、手放した服も出る" do
+        create_item_for(user, name: "着ている服")
+        create_item_for(user, name: "古い服").retire!
+
+        get items_path(show_retired: "1")
+
+        expect(response.body).to include("着ている服")
+        expect(response.body).to include("古い服")
+      end
+
       context "絞り込み" do
         before do
           create_item_for(user, name: "白Tシャツ", color: "white", seasons: %w[summer])
@@ -137,6 +157,41 @@ RSpec.describe "服の登録・編集・削除", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(item.reload.color).to eq "white"
+      end
+    end
+
+    describe "手放す" do
+      it "手放した状態になり、一覧に移動する" do
+        item = create_item_for(user)
+
+        post retire_item_path(item)
+
+        expect(response).to redirect_to(items_path)
+        expect(response).to have_http_status(:see_other)
+        expect(item.reload).to be_retired
+        expect(item.retired_on).to eq Date.current
+      end
+
+      it "着用記録は残り、服も削除されない" do
+        item = create_item_for(user)
+        outfit = user.outfits.create!(worn_on: Date.new(2026, 12, 1))
+        outfit.items << item
+
+        expect { post retire_item_path(item) }.not_to change(Item, :count)
+
+        expect(outfit.reload.items).to contain_exactly(item)
+      end
+
+      it "編集画面に、手放すボタンが出る。手放した服には出ない" do
+        item = create_item_for(user)
+
+        get edit_item_path(item)
+        expect(response.body).to include("この服を手放す")
+
+        item.retire!
+        get edit_item_path(item)
+        expect(response.body).not_to include("この服を手放す")
+        expect(response.body).to include("に手放しました")
       end
     end
 
