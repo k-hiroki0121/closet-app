@@ -6,7 +6,7 @@ class ItemsController < ApplicationController
     @show_retired = @filters[:show_retired] == "1"
 
     # 手放した服は、指定がなければ表示しない
-    items = Current.user.items.with_attached_photo
+    items = Current.user.items.with_wear_stats.with_attached_photo
     items = items.active unless @show_retired
     @items = items.by_category(@filters[:category])
                   .by_color(@filters[:color])

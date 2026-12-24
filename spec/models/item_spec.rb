@@ -197,6 +197,52 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe "#cost_per_wear" do
+    def with_stats(item)
+      Item.with_wear_stats.find(item.id)
+    end
+
+    def wear(date, item)
+      user.outfits.create!(worn_on: Date.parse(date)).items << item
+    end
+
+    it "価格を着用回数で割った金額(円)を返す" do
+      item = build_item(price: 3_000).tap(&:save!)
+      wear("2026-12-01", item)
+      wear("2026-12-02", item)
+      wear("2026-12-03", item)
+
+      expect(with_stats(item).cost_per_wear).to eq 1_000
+    end
+
+    it "割り切れないときは、四捨五入する" do
+      item = build_item(price: 1_000).tap(&:save!)
+      3.times { |i| wear("2026-12-0#{i + 1}", item) }
+
+      expect(with_stats(item).cost_per_wear).to eq 333
+    end
+
+    it "一度も着ていなければ nil(0で割らない)" do
+      item = build_item(price: 3_000).tap(&:save!)
+
+      expect(with_stats(item).cost_per_wear).to be_nil
+    end
+
+    it "価格が未登録なら nil" do
+      item = build_item(price: nil).tap(&:save!)
+      wear("2026-12-01", item)
+
+      expect(with_stats(item).cost_per_wear).to be_nil
+    end
+
+    it "価格が0円なら、0円" do
+      item = build_item(price: 0).tap(&:save!)
+      wear("2026-12-01", item)
+
+      expect(with_stats(item).cost_per_wear).to eq 0
+    end
+  end
+
   describe "着用記録との関係" do
     it "着用記録がある服は削除できない" do
       item = build_item.tap(&:save!)

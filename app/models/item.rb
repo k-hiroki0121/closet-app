@@ -22,6 +22,13 @@ class Item < ApplicationRecord
       .group("items.id")
   }
 
+  # 1回あたりの金額(円)。価格が未登録、または一度も着ていないときは nil
+  def cost_per_wear
+    return if price.nil? || wear_count.zero?
+
+    (price.to_f / wear_count).round
+  end
+
   # 絞り込み用。条件が空(nil / "")のときは、絞り込まずに全件を返す
   scope :by_category, ->(category) { where(category: category) if category.present? }
   scope :by_color, ->(color) { where(color: color) if color.present? }

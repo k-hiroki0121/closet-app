@@ -26,9 +26,10 @@
   <body>
     <% if authenticated? %>
       <header class="border-b border-gray-200">
-        <nav class="container mx-auto px-4 h-14 flex items-center justify-between">
+        <nav class="container mx-auto px-4 min-h-14 py-1 flex flex-wrap items-center justify-between gap-x-4">
           <%= link_to "Closet App", root_path, class: "font-bold text-lg" %>
-          <div class="flex items-center gap-3 sm:gap-4 text-sm">
+          <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 text-sm">
+            <%= link_to "ダッシュボード", dashboard_path, class: "py-2 hover:underline" %>
             <%= link_to "服の一覧", items_path, class: "py-2 hover:underline" %>
             <%= link_to "コーデ", outfits_path, class: "py-2 hover:underline" %>
             <%= link_to "着ていない服", unworn_items_path, class: "py-2 hover:underline" %>

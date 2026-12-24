@@ -34,6 +34,13 @@ module ItemsHelper
     t("garment.colors.#{item.color}")
   end
 
+  def cost_per_wear_label(item)
+    return "価格未登録" if item.price.nil?
+    return "未着用" if item.wear_count.zero?
+
+    "1回あたり #{number_with_delimiter(item.cost_per_wear)}円"
+  end
+
   def seasons_label(item)
     item.seasons.map { |season| t("garment.seasons.#{season}") }.join("・")
   end

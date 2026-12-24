@@ -5,6 +5,7 @@ Rails.application.routes.draw do
     post :retire, on: :member
   end
   resources :unworn_items, only: :index
+  get "dashboard", to: "dashboard#show"
   resources :outfits, only: %i[ index new create edit update destroy ] do
     post :copy_last, on: :collection
   end
