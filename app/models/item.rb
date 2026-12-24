@@ -15,6 +15,13 @@ class Item < ApplicationRecord
     update!(status: :retired, retired_on: Date.current)
   end
 
+  # 着用回数(wear_count)と最終着用日(last_worn_on)を求める
+  scope :with_wear_stats, lambda {
+    left_joins(:outfits)
+      .select("items.*", "COUNT(outfits.id) AS wear_count", "MAX(outfits.worn_on) AS last_worn_on")
+      .group("items.id")
+  }
+
   # 絞り込み用。条件が空(nil / "")のときは、絞り込まずに全件を返す
   scope :by_category, ->(category) { where(category: category) if category.present? }
   scope :by_color, ->(color) { where(color: color) if color.present? }
