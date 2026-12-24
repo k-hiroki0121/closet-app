@@ -1,0 +1,105 @@
+<div class="mx-auto w-full max-w-5xl">
+  <h1 class="font-bold text-3xl mb-6">ダッシュボード</h1>
+
+  <%# 指標のカード %>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+    <%= link_to items_path, class: "block rounded-lg border border-gray-200 p-4 hover:bg-gray-50" do %>
+      <p class="text-sm text-gray-600">登録している服</p>
+      <p class="mt-1 text-3xl font-bold"><%= @active_count %><span class="text-base font-medium">着</span></p>
+    <% end %>
+
+    <%= link_to unworn_items_path, class: "block rounded-lg border border-gray-200 p-4 hover:bg-gray-50" do %>
+      <p class="text-sm text-gray-600">着ていない服(<%= t("garment.seasons.#{@season}") %>・<%= @unworn_days %>日以上)</p>
+      <p class="mt-1 text-3xl font-bold"><%= @unworn_items.size %><span class="text-base font-medium">着</span></p>
+    <% end %>
+
+    <% overall = @utilization.overall %>
+    <div class="rounded-lg border border-gray-200 p-4">
+      <p class="text-sm text-gray-600">直近<%= @utilization.days %>日の稼働率</p>
+      <% if overall.total.zero? %>
+        <p class="mt-1 text-3xl font-bold">-</p>
+      <% else %>
+        <p class="mt-1 text-3xl font-bold"><%= overall.rate %><span class="text-base font-medium">%</span></p>
+        <p class="text-xs text-gray-600"><%= overall.total %>着のうち、<%= overall.worn %>着を着た</p>
+      <% end %>
+    </div>
+  </div>
+
+  <%# 着ていない服(上位) %>
+  <section class="mb-10">
+    <div class="flex items-baseline justify-between mb-3">
+      <h2 class="font-bold text-xl">着ていない服</h2>
+      <%= link_to "すべて見る", unworn_items_path, class: "text-sm text-blue-600 hover:underline" %>
+    </div>
+    <% if @unworn_items.empty? %>
+      <p class="text-gray-600">着ていない服はありません。</p>
+    <% else %>
+      <ul class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <% @unworn_items.first(4).each do |item| %>
+          <li>
+            <%= link_to edit_item_path(item), class: "block group" do %>
+              <% if item.photo.attached? %>
+                <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover rounded-md group-hover:opacity-80", alt: item.name %>
+              <% else %>
+                <div class="w-full aspect-square rounded-md bg-gray-100 group-hover:bg-gray-200"></div>
+              <% end %>
+              <p class="mt-2 font-medium truncate"><%= item.name %></p>
+              <p class="text-xs text-gray-600"><%= last_worn_label(item) %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%# カテゴリ別の稼働率 %>
+  <section class="mb-10">
+    <h2 class="font-bold text-xl mb-1">カテゴリ別の稼働率</h2>
+    <p class="text-sm text-gray-600 mb-3">登録している服のうち、直近<%= @utilization.days %>日に着た服の割合です。</p>
+    <% if @utilization.rows.empty? %>
+      <p class="text-gray-600">まだ服が登録されていません。</p>
+    <% else %>
+      <ul class="space-y-3">
+        <% @utilization.rows.each do |row| %>
+          <li>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium"><%= t("garment.categories.#{row.category}") %></span>
+              <span class="text-gray-600"><%= row.worn %>/<%= row.total %>着(<%= row.rate %>%)</span>
+            </div>
+            <div class="h-3 rounded-full bg-gray-100 overflow-hidden" role="img" aria-label="<%= t("garment.categories.#{row.category}") %>の稼働率 <%= row.rate %>%">
+              <div class="h-3 rounded-full bg-blue-600" style="width: <%= row.rate %>%"></div>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <%# コスパが悪い服 %>
+  <section class="mb-10">
+    <h2 class="font-bold text-xl mb-1">コスパが悪い服</h2>
+    <p class="text-sm text-gray-600 mb-3">価格を登録した服のうち、一度も着ていない服と、1回あたりの金額が高い服です。</p>
+    <% if @costly_items.empty? %>
+      <p class="text-gray-600">価格を登録した服がありません。</p>
+    <% else %>
+      <ul class="divide-y divide-gray-200 border-y border-gray-200">
+        <% @costly_items.each do |item| %>
+          <li>
+            <%= link_to edit_item_path(item), class: "flex items-center gap-3 py-3 hover:bg-gray-50" do %>
+              <% if item.photo.attached? %>
+                <%= image_tag item.photo.variant(:thumb), class: "w-12 h-12 object-cover rounded-md", alt: item.name %>
+              <% else %>
+                <div class="w-12 h-12 rounded-md bg-gray-100"></div>
+              <% end %>
+              <div class="min-w-0 flex-1">
+                <p class="font-medium truncate"><%= item.name %></p>
+                <p class="text-xs text-gray-600">価格 <%= number_with_delimiter(item.price) %>円・着用<%= item.wear_count %>回</p>
+              </div>
+              <p class="text-sm font-medium shrink-0"><%= cost_per_wear_label(item) %></p>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+</div>

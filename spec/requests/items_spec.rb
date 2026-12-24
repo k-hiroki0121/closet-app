@@ -50,6 +50,20 @@ RSpec.describe "服の登録・編集・削除", type: :request do
         expect(response.body).not_to include("古い服")
       end
 
+      it "着用回数と、1回あたりの金額(未着用・価格未登録も)が表示される" do
+        worn = create_item_for(user, name: "着た服", price: 3_000)
+        user.outfits.create!(worn_on: Date.new(2026, 12, 1)).items << worn
+        user.outfits.create!(worn_on: Date.new(2026, 12, 2)).items << worn
+        create_item_for(user, name: "未着用の服", price: 5_000)
+        create_item_for(user, name: "価格なしの服")
+
+        get items_path
+
+        expect(response.body).to include("着用2回・1回あたり 1,500円")
+        expect(response.body).to include("着用0回・未着用")
+        expect(response.body).to include("着用0回・価格未登録")
+      end
+
       it "「手放した服も表示」を選ぶと、手放した服も出る" do
         create_item_for(user, name: "着ている服")
         create_item_for(user, name: "古い服").retire!

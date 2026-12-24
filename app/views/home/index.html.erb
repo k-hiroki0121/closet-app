@@ -7,6 +7,7 @@
   <p class="mt-4 text-gray-600"><%= Current.user.email_address %> でログイン中</p>
 
   <div class="mt-6">
-    <%= link_to "服の一覧へ", items_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium inline-block" %>
+    <%= link_to "ダッシュボードへ", dashboard_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-medium inline-block" %>
+    <%= link_to "服の一覧へ", items_path, class: "ml-2 rounded-md px-3.5 py-2.5 border border-blue-600 text-blue-600 hover:bg-blue-50 font-medium inline-block" %>
   </div>
 </div>
