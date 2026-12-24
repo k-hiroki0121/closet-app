@@ -14,6 +14,16 @@ module Garment
   COLORS  = %w[white black gray navy blue red pink green beige brown yellow purple orange silver gold other].freeze
   SEASONS = %w[spring summer autumn winter].freeze
 
+  # 日付から、その日の季節を決める(春=3〜5月、夏=6〜8月、秋=9〜11月、冬=12〜2月)
+  def self.season_of(date)
+    case date.month
+    when 3..5 then "spring"
+    when 6..8 then "summer"
+    when 9..11 then "autumn"
+    else "winter"
+    end
+  end
+
   included do
     has_one_attached :photo do |attachable|
       attachable.variant :thumb, resize_to_limit: [ 400, 400 ]

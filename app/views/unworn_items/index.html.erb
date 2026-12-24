@@ -1,0 +1,37 @@
+<div class="mx-auto w-full max-w-5xl">
+  <h1 class="font-bold text-3xl mb-2">着ていない服</h1>
+  <p class="text-sm text-gray-600 mb-5">
+    いまの季節(<%= t("garment.seasons.#{@season}") %>)に着る服のうち、<%= @days %>日以上着ていない服です。
+  </p>
+
+  <div class="flex gap-2 mb-5" role="group" aria-label="期間">
+    <% UnwornItems::DAYS_OPTIONS.each do |days| %>
+      <%= link_to "#{days}日", unworn_items_path(days: days),
+            aria: { current: (days == @days ? "true" : nil) },
+            class: "rounded-md px-3.5 py-2 text-sm font-medium border #{days == @days ? "bg-gray-800 border-gray-800 text-white" : "border-gray-400 text-gray-700 hover:bg-gray-50"}" %>
+    <% end %>
+  </div>
+
+  <p class="text-sm text-gray-600 mb-4"><%= @items.size %>着</p>
+
+  <% if @items.empty? %>
+    <p class="text-gray-600">着ていない服はありません。</p>
+  <% else %>
+    <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      <% @items.each do |item| %>
+        <li>
+          <%= link_to edit_item_path(item), class: "block group" do %>
+            <% if item.photo.attached? %>
+              <%= image_tag item.photo.variant(:thumb), class: "w-full aspect-square object-cover rounded-md group-hover:opacity-80", alt: item.name %>
+            <% else %>
+              <div class="w-full aspect-square rounded-md bg-gray-100 group-hover:bg-gray-200"></div>
+            <% end %>
+            <p class="mt-2 font-medium truncate"><%= item.name %></p>
+            <p class="text-xs text-gray-600"><%= last_worn_label(item) %></p>
+            <p class="text-xs text-gray-600">着用<%= item.wear_count %>回</p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

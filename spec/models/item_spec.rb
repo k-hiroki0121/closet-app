@@ -123,6 +123,80 @@ RSpec.describe Item, type: :model do
     end
   end
 
+  describe ".with_wear_stats" do
+    let!(:often) { build_item(name: "よく着る服").tap(&:save!) }
+    let!(:once) { build_item(name: "1回だけの服").tap(&:save!) }
+    let!(:never) { build_item(name: "着ていない服").tap(&:save!) }
+
+    def wear(date, *items)
+      user.outfits.create!(worn_on: Date.parse(date)).tap { |outfit| outfit.items << items }
+    end
+
+    before do
+      wear("2026-12-01", often)
+      wear("2026-12-10", often, once)
+      wear("2026-12-05", often)
+    end
+
+    it "服ごとの着用回数を返す" do
+      stats = Item.with_wear_stats.index_by(&:name)
+
+      expect(stats["よく着る服"].wear_count).to eq 3
+      expect(stats["1回だけの服"].wear_count).to eq 1
+    end
+
+    it "服ごとの最終着用日を返す(記録の順番に関係なく、いちばん新しい日)" do
+      stats = Item.with_wear_stats.index_by(&:name)
+
+      expect(stats["よく着る服"].last_worn_on).to eq Date.new(2026, 12, 10)
+      expect(stats["1回だけの服"].last_worn_on).to eq Date.new(2026, 12, 10)
+    end
+
+    it "着ていない服も含まれ、回数は0、最終着用日は nil になる" do
+      stats = Item.with_wear_stats.index_by(&:name)
+
+      expect(stats["着ていない服"].wear_count).to eq 0
+      expect(stats["着ていない服"].last_worn_on).to be_nil
+    end
+
+    it "服の数だけ行が返る(コーデが複数あっても、重複しない)" do
+      expect(Item.with_wear_stats.to_a.size).to eq 3
+    end
+
+    it "コーデを削除すると、集計に反映される" do
+      user.outfits.find_by!(worn_on: Date.new(2026, 12, 10)).destroy!
+      stats = Item.with_wear_stats.index_by(&:name)
+
+      expect(stats["よく着る服"].wear_count).to eq 2
+      expect(stats["よく着る服"].last_worn_on).to eq Date.new(2026, 12, 5)
+      expect(stats["1回だけの服"].wear_count).to eq 0
+    end
+
+    it "手放した服も、着用の履歴は残る" do
+      often.retire!
+
+      expect(Item.with_wear_stats.find(often.id).wear_count).to eq 3
+    end
+
+    it "他のスコープと組み合わせられる" do
+      once.retire!
+      names = user.items.active.with_wear_stats.by_category("tops").order(:name).map(&:name)
+
+      expect(names).to contain_exactly("よく着る服", "着ていない服")
+    end
+
+    it "他のユーザーの服の集計に、混ざらない" do
+      other = User.create!(email_address: "other@example.com", password: "password123")
+      others_item = other.items.create!(name: "他人の服", category: "tops", subcategory: "tshirt", color: "white")
+      other.outfits.create!(worn_on: Date.new(2026, 12, 20)).items << others_item
+
+      stats = user.items.with_wear_stats.index_by(&:name)
+
+      expect(stats.keys).to contain_exactly("よく着る服", "1回だけの服", "着ていない服")
+      expect(stats["よく着る服"].wear_count).to eq 3
+    end
+  end
+
   describe "着用記録との関係" do
     it "着用記録がある服は削除できない" do
       item = build_item.tap(&:save!)
