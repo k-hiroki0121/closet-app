@@ -60,6 +60,9 @@ group :development, :test do
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 
+  # N+1 クエリを検出する(開発では画面に表示、テストでは検出するとテストが落ちる)
+  gem "bullet"
+
   # Testing framework (RSpec)
   gem "rspec-rails"
 end

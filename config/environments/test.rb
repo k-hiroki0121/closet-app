@@ -50,4 +50,12 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # N+1 クエリを検出したら、リクエストスペックを失敗させる(Bullet)。
+  # 「使っていない先読み」は、少ないデータのテストでは誤検出しやすいので、見ない。
+  config.after_initialize do
+    Bullet.enable = true
+    Bullet.raise = true
+    Bullet.unused_eager_loading_enable = false
+  end
 end
